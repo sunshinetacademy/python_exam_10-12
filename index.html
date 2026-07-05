@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>امتحان بايثون الشامل | Sunshine T Academy</title>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --primary: #4299e1;
+      --success: #48bb78;
+      --danger: #f56565;
+      --warning: #ed8936;
+      --text: #2d3748;
+      --muted: #718096;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 20px;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    h1, h2, h3 { color: var(--primary); margin-bottom: 15px; }
+    h1 { font-size: 28px; text-align: center; }
+    h2 { font-size: 22px; }
+    input, button {
+      padding: 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      font-size: 16px;
+      width: 100%;
+      margin-top: 10px;
+      font-family: inherit;
+    }
+    input:focus { outline: none; border-color: var(--primary); }
+    button {
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      border: none;
+      transition: 0.2s;
+    }
+    button:hover { opacity: 0.9; transform: translateY(-2px); }
+    button.submit { background: var(--success); }
+    button.print { background: var(--text); }
+    .timer-box {
+      position: sticky;
+      top: 10px;
+      background: var(--text);
+      color: white;
+      padding: 15px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      margin-bottom: 20px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.3s;
+    }
+    .q-item {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      background: #fafbfc;
+    }
+    .q-item:hover { border-color: var(--primary); }
+    .q-number {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      margin-left: 10px;
+    }
+    .q-topic {
+      display: inline-block;
+      background: #edf2f7;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .q-text { font-size: 17px; margin: 12px 0; font-weight: 500; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .options label {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      background: white;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .options label:hover { border-color: var(--primary); background: #ebf8ff; }
+    .options input[type="radio"] { margin-left: 10px; width: auto; }
+    .options input[type="radio"]:checked + span { font-weight: bold; color: var(--primary); }
+    .options label:has(input:checked) { border-color: var(--primary); background: #ebf8ff; }
+    .tf-btns { display: flex; gap: 12px; }
+    .tf-btns button {
+      flex: 1;
+      background: white;
+      color: var(--text);
+      border: 2px solid var(--border);
+    }
+    .tf-btns button:hover { border-color: var(--primary); }
+    .tf-btns button.selected-true { background: var(--success); color: white; border-color: var(--success); }
+    .tf-btns button.selected-false { background: var(--danger); color: white; border-color: var(--danger); }
+    .result-box {
+      background: linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%);
+      border: 3px solid var(--success);
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .score { font-size: 48px; font-weight: bold; color: var(--success); }
+    .result-item {
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border-right: 4px solid;
+    }
+    .result-item.correct { background: #f0fff4; border-color: var(--success); }
+    .result-item.wrong { background: #fff5f5; border-color: var(--danger); }
+    .result-item.unanswered { background: #fef5e7; border-color: var(--warning); }
+    .correct-ans { color: var(--success); font-weight: bold; }
+    .wrong-ans { color: var(--danger); font-weight: bold; }
+    .hidden { display: none; }
+    .info-list { list-style: none; padding: 0; }
+    .info-list li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .info-list li:last-child { border-bottom: none; }
+    .info-list li:before { content: "✓ "; color: var(--success); font-weight: bold; margin-left: 8px; }
+    @media print {
+      body { background: white; padding: 0; }
+      .timer-box, .progress-bar, button, .no-print { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+      .result-box { border: 3px solid black; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Landing -->
+    <div id="landing" class="card">
+      <h1>🌞 أكاديمية Sunshine T</h1>
+      <h2 style="text-align:center;">امتحان بايثون الشامل (100 سؤال)</h2>
+      <p style="text-align:center; color:var(--muted); margin-bottom:20px;">اختبار شامل يغطي جميع مفاهيم بايثون التأسيسية</p>
+      <ul class="info-list">
+        <li>⏱️ <strong>المدة:</strong> 45 دقيقة</li>
+        <li>📊 <strong>عدد الأسئلة:</strong> 100 سؤال</li>
+        <li>📝 <strong>نوع الأسئلة:</strong> اختيار من متعدد + صح/خطأ</li>
+        <li>🎯 <strong>الدرجة النهائية:</strong> 100/100</li>
+        <li>✅ <strong>النتيجة:</strong> تظهر بعد التسليم النهائي فقط</li>
+        <li>🔄 <strong>التعديل:</strong> متاح طوال مدة الامتحان</li>
+      </ul>
+      <input type="text" id="studentName" placeholder="👤 اكتب اسمك الكامل هنا..." required>
+      <button onclick="startExam()">🚀 ابدأ الامتحان</button>
+    </div>
+
+    <!-- Exam -->
+    <div id="exam" class="hidden">
+      <div class="timer-box" id="timer">⏱️ 45:00</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="card">
+        <h2>📝 أسئلة الامتحان</h2>
+        <p style="color:var(--muted); margin-bottom:20px;">اختر الإجابة الصحيحة لكل سؤال. يمكنك التعديل قبل التسليم النهائي.</p>
+        <div id="questionsContainer"></div>
+        <button class="submit" onclick="submitExam()" style="margin-top:20px;">📤 تسليم الامتحان</button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="results" class="hidden">
+      <div class="card">
+        <h1>📊 نتيجة الامتحان</h1>
+        <p style="text-align:center; font-size:18px;">👤 الطالب: <span id="resName" style="font-weight:bold; color:var(--primary);"></span></p>
+        <div class="result-box">
+          <div class="score"><span id="finalScore">0</span> / 100</div>
+          <p id="scoreMessage" style="font-size:18px; margin-top:10px;"></p>
+        </div>
+        <h3 style="margin-top:30px;">📋 تفصيل الإجابات</h3>
+        <div id="detailedResults" style="margin-top:15px;"></div>
+        <button class="print no-print" onclick="window.print()" style="margin-top:20px;">🖨️ طباعة / حفظ PDF</button>
+        <div class="card no-print" style="margin-top:20px; background:#fffaf0; border:2px solid var(--warning);">
+          <h3>📬 تعليمات التسليم للمحاضر</h3>
+          <ol style="padding-right:20px; line-height:2;">
+            <li>اضغط على زر "طباعة / حفظ PDF" أعلاه</li>
+            <li>اختر <strong>Save as PDF</strong> من خيارات الطباعة</li>
+            <li>احفظ الملف على جهازك</li>
+            <li>أرسل الملف إلى محاضرك عبر البريد أو منصة الأكاديمية</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const questions = [
+  // Print (8 أسئلة)
+  { id: 1, type: 'mcq', topic: 'Print', q: 'ما وظيفة أمر print() في بايثون؟', opts: ['حفظ ملف على الكمبيوتر', 'عرض نص أو نتيجة على الشاشة', 'إغلاق البرنامج', 'رسم أشكال هندسية'], correct: 1 },
+  { id: 2, type: 'mcq', topic: 'Print', q: 'ما الناتج من print("Hello")؟', opts: ['Hello', '"Hello"', 'error', 'لا شيء'], correct: 0 },
+  { id: 3, type: 'tf', topic: 'Print', q: 'print() يمكنها طباعة أرقام ونصوص.', correct: true },
+  { id: 4, type: 'mcq', topic: 'Print', q: 'كيف تطبع نصًا يحتوي على علامات اقتباس مزدوجة؟', opts: ['print("He said "Hello"")', 'print("He said \\"Hello\\"")', 'print(He said Hello)', 'لا يمكن ذلك'], correct: 1 },
+  { id: 5, type: 'tf', topic: 'Print', q: 'يمكن استخدام print() لطباعة عدة قيم مفصولة بفواصل.', correct: true },
+  { id: 6, type: 'mcq', topic: 'Print', q: 'ما الناتج من print(5 + 3)؟', opts: ['5 + 3', '8', '"5 + 3"', 'error'], correct: 1 },
+  { id: 7, type: 'tf', topic: 'Print', q: 'print() تحتاج إلى أقواس () بعد اسمها.', correct: true },
+  { id: 8, type: 'mcq', topic: 'Print', q: 'كيف تطبع سطرًا فارغًا؟', opts: ['print("")', 'print()', 'كلاهما صحيح', 'لا يمكن ذلك'], correct: 2 },
+
+  // Variables (10 أسئلة)
+  { id: 9, type: 'mcq', topic: 'Variables', q: 'ما هو المتغير في البرمجة؟', opts: ['رقم ثابت', 'مكان في الذاكرة لتخزين بيانات', 'نوع من الحلقات', 'دالة جاهزة'], correct: 1 },
+  { id: 10, type: 'mcq', topic: 'Variables', q: 'أي من التالي اسم متغير صحيح؟', opts: ['2name', 'my-score', 'my_score', 'class'], correct: 2 },
+  { id: 11, type: 'tf', topic: 'Variables', q: 'يمكن أن يبدأ اسم المتغير برقم.', correct: false },
+  { id: 12, type: 'mcq', topic: 'Variables', q: 'كيف تخزن القيمة 10 في متغير x؟', opts: ['10 = x', 'x = 10', 'x == 10', 'store(x, 10)'], correct: 1 },
+  { id: 13, type: 'tf', topic: 'Variables', q: 'يمكن تغيير قيمة المتغير بعد تعيينها.', correct: true },
+  { id: 14, type: 'mcq', topic: 'Variables', q: 'ما نوع البيانات في x = "Hello"؟', opts: ['int', 'float', 'str', 'bool'], correct: 2 },
+  { id: 15, type: 'tf', topic: 'Variables', q: 'المتغيرات في بايثون حساسة لحالة الأحرف (Name ≠ name).', correct: true },
+  { id: 16, type: 'mcq', topic: 'Variables', q: 'أي من التالي اسم متغير خاطئ؟', opts: ['_value', 'myVar', '1st_place', 'age_2'], correct: 2 },
+  { id: 17, type: 'tf', topic: 'Variables', q: 'يمكن استخدام المسافات في أسماء المتغيرات.', correct: false },
+  { id: 18, type: 'mcq', topic: 'Variables', q: 'ما الناتج من x = 5; print(x)؟', opts: ['x', '5', '"x"', 'error'], correct: 1 },
+
+  // Input (8 أسئلة)
+  { id: 19, type: 'mcq', topic: 'Input', q: 'ما وظيفة input()؟', opts: ['طباعة نص', 'طلب بيانات من المستخدم', 'حساب عمليات رياضية', 'إنشاء متغير'], correct: 1 },
+  { id: 20, type: 'tf', topic: 'Input', q: 'input() تعيد دائمًا البيانات كنص (string).', correct: true },
+  { id: 21, type: 'mcq', topic: 'Input', q: 'كيف تخزن مدخلات المستخدم في متغير name؟', opts: ['name = input()', 'input() = name', 'name == input()', 'input(name)'], correct: 0 },
+  { id: 22, type: 'tf', topic: 'Input', q: 'يمكن استخدام input() بدون نص توجيهي.', correct: true },
+  { id: 23, type: 'mcq', topic: 'Input', q: 'كيف تحول مدخلات المستخدم إلى رقم صحيح؟', opts: ['int(input())', 'input(int())', 'str(input())', 'float(input())'], correct: 0 },
+  { id: 24, type: 'tf', topic: 'Input', q: 'input() توقف البرنامج حتى يدخل المستخدم بيانات.', correct: true },
+  { id: 25, type: 'mcq', topic: 'Input', q: 'ما نوع البيانات في age = input("العمر: ") إذا أدخل المستخدم 15؟', opts: ['int', 'float', 'str', 'bool'], correct: 2 },
+  { id: 26, type: 'tf', topic: 'Input', q: 'يمكن استخدام input() في أي مكان في البرنامج.', correct: true },
+
+  // Operators (10 أسئلة)
+  { id: 27, type: 'mcq', topic: 'Operators', q: 'ما ناتج 10 + 5؟', opts: ['105', '15', '10 + 5', 'error'], correct: 1 },
+  { id: 28, type: 'mcq', topic: 'Operators', q: 'ما ناتج 10 - 3؟', opts: ['7', '13', '3', '10'], correct: 0 },
+  { id: 29, type: 'mcq', topic: 'Operators', q: 'ما ناتج 4 * 5؟', opts: ['9', '20', '45', '54'], correct: 1 },
+  { id: 30, type: 'mcq', topic: 'Operators', q: 'ما ناتج 10 / 2؟', opts: ['5', '5.0', '2', '20'], correct: 1 },
+  { id: 31, type: 'mcq', topic: 'Operators', q: 'ما ناتج 10 // 3؟', opts: ['3.33', '3', '1', '10'], correct: 1 },
+  { id: 32, type: 'mcq', topic: 'Operators', q: 'ما ناتج 10 % 3؟', opts: ['3', '1', '10', '0'], correct: 1 },
+  { id: 33, type: 'mcq', topic: 'Operators', q: 'ما ناتج 2 ** 3؟', opts: ['6', '8', '5', '23'], correct: 1 },
+  { id: 34, type: 'tf', topic: 'Operators', q: 'علامة == تستخدم للمقارنة بين قيمتين.', correct: true },
+  { id: 35, type: 'tf', topic: 'Operators', q: 'علامة = واحدة تستخدم للتعيين (إعطاء قيمة لمتغير).', correct: true },
+  { id: 36, type: 'mcq', topic: 'Operators', q: 'ما ناتج 5 > 3؟', opts: ['True', 'False', '5', '3'], correct: 0 },
+
+  // If/Else/Elif (10 أسئلة)
+  { id: 37, type: 'mcq', topic: 'If/Else/Elif', q: 'ما وظيفة if في بايثون؟', opts: ['تكرار كود', 'تنفيذ كود إذا تحقق شرط', 'تعريف دالة', 'إنشاء متغير'], correct: 1 },
+  { id: 38, type: 'mcq', topic: 'If/Else/Elif', q: 'ما الكلمة المستخدمة للشرط البديل الإضافي؟', opts: ['else', 'elif', 'if', 'otherwise'], correct: 1 },
+  { id: 39, type: 'tf', topic: 'If/Else/Elif', q: 'يمكن استخدام elif بدون if.', correct: false },
+  { id: 40, type: 'mcq', topic: 'If/Else/Elif', q: 'ما الناتج إذا كان x = 10 و if x > 5: print("كبير")؟', opts: ['كبير', 'صغير', 'لا شيء', 'error'], correct: 0 },
+  { id: 41, type: 'tf', topic: 'If/Else/Elif', q: 'يمكن تداخل if داخل if آخر.', correct: true },
+  { id: 42, type: 'mcq', topic: 'If/Else/Elif', q: 'ما الكلمة المستخدمة للشرط الافتراضي (إذا لم تتحقق أي شروط)؟', opts: ['else', 'elif', 'default', 'otherwise'], correct: 0 },
+  { id: 43, type: 'tf', topic: 'If/Else/Elif', q: 'else تحتاج إلى شرط بعدها.', correct: false },
+  { id: 44, type: 'mcq', topic: 'If/Else/Elif', q: 'في if/elif/else، أي شرط يتحقق أولًا؟', opts: ['else', 'elif', 'if', 'جميعها معًا'], correct: 2 },
+  { id: 45, type: 'tf', topic: 'If/Else/Elif', q: 'يمكن استخدام and/or في الشروط المركبة.', correct: true },
+  { id: 46, type: 'mcq', topic: 'If/Else/Elif', q: 'ما الناتج إذا كان x = 7 و if x > 10: print("أ") elif x > 5: print("ب") else: print("ج")؟', opts: ['أ', 'ب', 'ج', 'error'], correct: 1 },
+
+  // While (8 أسئلة)
+  { id: 47, type: 'mcq', topic: 'While', q: 'ما وظيفة while في بايثون؟', opts: ['تنفيذ كود مرة واحدة', 'تكرار كود طالما الشرط صحيح', 'تعريف دالة', 'إنشاء قائمة'], correct: 1 },
+  { id: 48, type: 'tf', topic: 'While', q: 'while تتكرر طالما الشرط True.', correct: true },
+  { id: 49, type: 'mcq', topic: 'While', q: 'كيف توقف حلقة while يدويًا؟', opts: ['stop', 'exit', 'break', 'end'], correct: 2 },
+  { id: 50, type: 'tf', topic: 'While', q: 'while True: تنشئ حلقة لا نهائية ما لم نستخدم break.', correct: true },
+  { id: 51, type: 'mcq', topic: 'While', q: 'ما الناتج من i = 0; while i < 3: print(i); i += 1؟', opts: ['0 1 2', '1 2 3', '0 1 2 3', '3'], correct: 0 },
+  { id: 52, type: 'tf', topic: 'While', q: 'يمكن استخدام break في حلقة while.', correct: true },
+  { id: 53, type: 'mcq', topic: 'While', q: 'ما وظيفة continue في while؟', opts: ['إنهاء الحلقة', 'تخطي التكرار الحالي', 'إعادة تشغيل الحلقة', 'لا شيء'], correct: 1 },
+  { id: 54, type: 'tf', topic: 'While', q: 'يجب تحديث المتغير في while لتجنب الحلقة اللانهائية.', correct: true },
+
+  // For (8 أسئلة)
+  { id: 55, type: 'mcq', topic: 'For', q: 'ما وظيفة for في بايثون؟', opts: ['تنفيذ كود مرة واحدة', 'تكرار كود لعدد محدد من المرات', 'تعريف دالة', 'إنشاء متغير'], correct: 1 },
+  { id: 56, type: 'mcq', topic: 'For', q: 'ما ناتج for i in range(3): print(i)؟', opts: ['0 1 2', '1 2 3', '0 1 2 3', '3'], correct: 0 },
+  { id: 57, type: 'tf', topic: 'For', q: 'range(5) تبدأ من الرقم 1.', correct: false },
+  { id: 58, type: 'mcq', topic: 'For', q: 'كم مرة يتكرر for i in range(2, 6)؟', opts: ['6 مرات', '4 مرات', '5 مرات', '2 مرات'], correct: 1 },
+  { id: 59, type: 'tf', topic: 'For', q: 'يمكن استخدام for مع القوائم.', correct: true },
+  { id: 60, type: 'mcq', topic: 'For', q: 'ما ناتج for i in range(1, 10, 2): print(i)؟', opts: ['1 3 5 7 9', '2 4 6 8', '1 2 3 4 5 6 7 8 9', '1 3 5 7'], correct: 0 },
+  { id: 61, type: 'tf', topic: 'For', q: 'range() يمكن أن تأخذ خطوة سالبة.', correct: true },
+  { id: 62, type: 'mcq', topic: 'For', q: 'ما الفرق بين range(5) و range(1, 6)؟', opts: ['لا فرق', 'range(5) تبدأ من 0، range(1,6) تبدأ من 1', 'range(5) تنتهي عند 5، range(1,6) تنتهي عند 6', 'range(5) أسرع'], correct: 1 },
+
+  // Lists (10 أسئلة)
+  { id: 63, type: 'mcq', topic: 'Lists', q: 'ما هي القائمة (List) في بايثون؟', opts: ['رقم واحد', 'مجموعة مرتبة من العناصر', 'نص طويل', 'دالة'], correct: 1 },
+  { id: 64, type: 'mcq', topic: 'Lists', q: 'كيف تنشئ قائمة فارغة؟', opts: ['list = ()', 'list = []', 'list = {}', 'list = ""'], correct: 1 },
+  { id: 65, type: 'tf', topic: 'Lists', q: 'يمكن أن تحتوي القائمة على أنواع مختلفة من البيانات.', correct: true },
+  { id: 66, type: 'mcq', topic: 'Lists', q: 'كيف تصل إلى العنصر الأول في القائمة؟', opts: ['list[1]', 'list[0]', 'list.first()', 'list(0)'], correct: 1 },
+  { id: 67, type: 'tf', topic: 'Lists', q: 'الفهرس (index) في القائمة يبدأ من الرقم 1.', correct: false },
+  { id: 68, type: 'mcq', topic: 'Lists', q: 'ما ناتج nums = [1, 2, 3]; print(nums[1])؟', opts: ['1', '2', '3', 'error'], correct: 1 },
+  { id: 69, type: 'tf', topic: 'Lists', q: 'يمكن تغيير عناصر القائمة بعد إنشائها.', correct: true },
+  { id: 70, type: 'mcq', topic: 'Lists', q: 'كيف تضيف عنصرًا إلى نهاية القائمة؟', opts: ['list.add(x)', 'list.append(x)', 'list.insert(x)', 'list.push(x)'], correct: 1 },
+  { id: 71, type: 'tf', topic: 'Lists', q: 'len() تعطي عدد عناصر القائمة.', correct: true },
+  { id: 72, type: 'mcq', topic: 'Lists', q: 'كيف تحذف آخر عنصر من القائمة؟', opts: ['list.delete()', 'list.remove()', 'list.pop()', 'list.cut()'], correct: 2 },
+
+  // For + List (8 أسئلة)
+  { id: 73, type: 'mcq', topic: 'For + List', q: 'كيف تطبع كل عنصر في قائمة fruits باستخدام for؟', opts: ['for fruits: print(fruits)', 'for f in fruits: print(f)', 'for fruits in f: print(f)', 'print(fruits)'], correct: 1 },
+  { id: 74, type: 'tf', topic: 'For + List', q: 'يمكن استخدام for للمرور على كل عنصر في قائمة.', correct: true },
+  { id: 75, type: 'mcq', topic: 'For + List', q: 'ما ناتج nums = [1, 2, 3]; for n in nums: print(n)؟', opts: ['1 2 3', '[1, 2, 3]', 'nums', 'error'], correct: 0 },
+  { id: 76, type: 'tf', topic: 'For + List', q: 'يمكن تعديل عناصر القائمة داخل حلقة for.', correct: true },
+  { id: 77, type: 'mcq', topic: 'For + List', q: 'كيف تحسب مجموع عناصر قائمة nums باستخدام for؟', opts: ['sum = 0; for n in nums: sum += n', 'sum(nums)', 'كلاهما صحيح', 'لا يمكن ذلك'], correct: 2 },
+  { id: 78, type: 'tf', topic: 'For + List', q: 'يمكن استخدام enumerate() مع for والقوائم.', correct: true },
+  { id: 79, type: 'mcq', topic: 'For + List', q: 'ما وظيفة enumerate() في for؟', opts: ['حذف العناصر', 'إعطاء الفهرس والقيمة معًا', 'فرز القائمة', 'عكس القائمة'], correct: 1 },
+  { id: 80, type: 'tf', topic: 'For + List', q: 'يمكن استخدام for مع قائمة من النصوص.', correct: true },
+
+  // Functions (8 أسئلة)
+  { id: 81, type: 'mcq', topic: 'Functions', q: 'ما هي الدالة (Function) في بايثون؟', opts: ['متغير خاص', 'مجموعة أكواد قابلة لإعادة الاستخدام', 'نوع من القوائم', 'حلقة خاصة'], correct: 1 },
+  { id: 82, type: 'mcq', topic: 'Functions', q: 'ما الكلمة المستخدمة لتعريف دالة؟', opts: ['function', 'def', 'func', 'define'], correct: 1 },
+  { id: 83, type: 'tf', topic: 'Functions', q: 'يمكن استدعاء الدالة أكثر من مرة.', correct: true },
+  { id: 84, type: 'mcq', topic: 'Functions', q: 'كيف تعرف دالة باسم greet؟', opts: ['function greet():', 'def greet():', 'greet = function', 'create greet'], correct: 1 },
+  { id: 85, type: 'tf', topic: 'Functions', q: 'الدوال تساعد في تنظيم الكود وتجنب التكرار.', correct: true },
+  { id: 86, type: 'mcq', topic: 'Functions', q: 'ما ناتج def say(): print("Hi"); say()؟', opts: ['say', 'Hi', 'def say', 'error'], correct: 1 },
+  { id: 87, type: 'tf', topic: 'Functions', q: 'يجب تعريف الدالة قبل استدعائها.', correct: true },
+  { id: 88, type: 'mcq', topic: 'Functions', q: 'ما فائدة الدوال الرئيسية؟', opts: ['جعل الكود أطول', 'تنظيم الكود وإعادة استخدامه', 'إبطاء البرنامج', 'تعقيد الكود'], correct: 1 },
+
+  // Parameters (6 أسئلة)
+  { id: 89, type: 'mcq', topic: 'Parameters', q: 'ما هو المعامل (Parameter) في الدالة؟', opts: ['اسم الدالة', 'بيانات تُمرر إلى الدالة', 'نوع العودة', 'اسم المتغير'], correct: 1 },
+  { id: 90, type: 'tf', topic: 'Parameters', q: 'يمكن للدالة استقبال أكثر من معامل واحد.', correct: true },
+  { id: 91, type: 'mcq', topic: 'Parameters', q: 'ما ناتج def greet(name): print("Hi " + name); greet("Ali")؟', opts: ['Hi name', 'Hi Ali', 'greet Ali', 'error'], correct: 1 },
+  { id: 92, type: 'tf', topic: 'Parameters', q: 'المعاملات في الدوال اختيارية دائمًا.', correct: false },
+  { id: 93, type: 'mcq', topic: 'Parameters', q: 'كيف تمرر قيمة "Sara" إلى دالة greet(name)؟', opts: ['greet(name="Sara")', 'greet("Sara")', 'كلاهما صحيح', 'greet=Sara'], correct: 2 },
+  { id: 94, type: 'tf', topic: 'Parameters', q: 'يمكن أن يكون للمعامل قيمة افتراضية.', correct: true },
+
+  // Return (6 أسئلة)
+  { id: 95, type: 'mcq', topic: 'Return', q: 'ما وظيفة return في الدالة؟', opts: ['طباعة قيمة', 'إرجاع قيمة إلى مكان الاستدعاء', 'إنهاء البرنامج', 'حفظ البيانات'], correct: 1 },
+  { id: 96, type: 'tf', topic: 'Return', q: 'return تنهي تنفيذ الدالة فورًا.', correct: true },
+  { id: 97, type: 'mcq', topic: 'Return', q: 'ما ناتج def add(a, b): return a + b; print(add(2, 3))؟', opts: ['2 3', '5', 'a + b', 'error'], correct: 1 },
+  { id: 98, type: 'tf', topic: 'Return', q: 'يمكن إرجاع أكثر من قيمة من دالة واحدة.', correct: true },
+  { id: 99, type: 'mcq', topic: 'Return', q: 'ماذا ترجع الدالة إذا لم تحتوي على return؟', opts: ['0', '""', 'None', 'error'], correct: 2 },
+  { id: 100, type: 'tf', topic: 'Return', q: 'يمكن استخدام return في منتصف الدالة.', correct: true }
+];
+
+let answers = {};
+let timerInterval;
+
+function startExam() {
+  const name = document.getElementById('studentName').value.trim();
+  if (!name) return alert('⚠️ يرجى إدخال اسمك أولًا!');
+  document.getElementById('landing').classList.add('hidden');
+  document.getElementById('exam').classList.remove('hidden');
+  renderQuestions();
+  startTimer(45 * 60);
+  window.addEventListener('beforeunload', e => {
+    e.preventDefault();
+    e.returnValue = '⚠️ هل أنت متأكد من الخروج؟ سيُحسب الامتحان كملغي إذا لم تسلمه.';
+  });
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  questions.forEach((q, idx) => {
+    let html = `<div class="q-item" id="q${q.id}">
+      <span class="q-number">س ${idx + 1}</span>
+      <span class="q-topic">${q.topic}</span>
+      <p class="q-text">${q.q}</p>`;
+    
+    if (q.type === 'mcq') {
+      html += `<div class="options">`;
+      q.opts.forEach((opt, i) => {
+        html += `<label>
+          <input type="radio" name="q${q.id}" value="${i}" onchange="updateAnswer(${q.id}, ${i})">
+          <span>${opt}</span>
+        </label>`;
+      });
+      html += `</div>`;
+    } else {
+      html += `<div class="tf-btns">
+        <button onclick="selectTF(${q.id}, true, this)">✅ صح</button>
+        <button onclick="selectTF(${q.id}, false, this)">❌ خطأ</button>
+      </div>`;
+    }
+    html += `</div>`;
+    container.innerHTML += html;
+  });
+}
+
+function updateAnswer(qid, val) {
+  answers[qid] = val;
+  updateProgress();
+}
+
+function selectTF(qid, val, btn) {
+  answers[qid] = val;
+  const parent = btn.parentElement;
+  Array.from(parent.children).forEach(b => b.classList.remove('selected-true', 'selected-false'));
+  btn.classList.add(val ? 'selected-true' : 'selected-false');
+  updateProgress();
+}
+
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const percent = (answered / questions.length) * 100;
+  document.getElementById('progressFill').style.width = percent + '%';
+}
+
+function startTimer(seconds) {
+  let s = seconds;
+  timerInterval = setInterval(() => {
+    s--;
+    const m = Math.floor(s / 60).toString().padStart(2, '0');
+    const sec = (s % 60).toString().padStart(2, '0');
+    document.getElementById('timer').innerText = `⏱️ ${m}:${sec}`;
+    if (s <= 0) {
+      clearInterval(timerInterval);
+      alert('⏰ انتهى الوقت! سيتم تسليم الامتحان تلقائيًا.');
+      submitExam(true);
+    }
+  }, 1000);
+}
+
+function submitExam(autoSubmit = false) {
+  if (!autoSubmit && !confirm('⚠️ هل أنت متأكد من التسليم؟ لن تتمكن من التعديل بعد ذلك.')) return;
+  
+  clearInterval(timerInterval);
+  document.getElementById('exam').classList.add('hidden');
+  document.getElementById('results').classList.remove('hidden');
+  document.getElementById('resName').innerText = document.getElementById('studentName').value;
+
+  let score = 0;
+  let detailHtml = '';
+
+  questions.forEach((q, idx) => {
+    const userAns = answers[q.id];
+    const isCorrect = userAns === q.correct;
+    const isUnanswered = userAns === undefined;
+    
+    if (isCorrect) score++;
+
+    let userDisplay = isUnanswered ? 'لم تتم الإجابة' : (q.type === 'mcq' ? q.opts[userAns] : (userAns ? 'صح' : 'خطأ'));
+    let correctDisplay = q.type === 'mcq' ? q.opts[q.correct] : (q.correct ? 'صح' : 'خطأ');
+    
+    let statusClass = isUnanswered ? 'unanswered' : (isCorrect ? 'correct' : 'wrong');
+    let statusIcon = isUnanswered ? '⚠️' : (isCorrect ? '✅' : '❌');
+
+    detailHtml += `
+      <div class="result-item ${statusClass}">
+        <p><strong>${statusIcon} س ${idx + 1} (${q.topic}):</strong> ${q.q}</p>
+        <p>إجابتك: <span class="${isCorrect ? 'correct-ans' : 'wrong-ans'}">${userDisplay}</span></p>
+        ${!isCorrect ? `<p>الإجابة الصحيحة: <span class="correct-ans">${correctDisplay}</span></p>` : ''}
+      </div>`;
+  });
+
+  document.getElementById('finalScore').innerText = score;
+  const percent = (score / questions.length) * 100;
+  const msg = percent >= 90 ? '🌟 ممتاز! أنت مستعد للمرحلة التالية.' : 
+              percent >= 70 ? '💪 جيد جدًا! راجع الأخطاء وستتحسن قريبًا.' : 
+              percent >= 50 ? '📚 مقبول. يحتاج لمراجعة بعض المفاهيم الأساسية.' : 
+              '🛠️ يحتاج دعمًا إضافيًا. لا تقلق، البرمجة مهارة تُبنى بالتدريب.';
+  document.getElementById('scoreMessage').innerText = msg;
+  document.getElementById('detailedResults').innerHTML = detailHtml;
+  window.removeEventListener('beforeunload', () => {});
+}
+</script>
+</body>
+</html>
